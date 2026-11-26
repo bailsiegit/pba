@@ -1,5 +1,5 @@
 <?php
-//Rev 4 14/8/2026 - Added new award structure by adding team into awards area
+//Rev 5 23/11/2026 - removed team and award sections due to team data restructure
 //this page is called from the pbaperson page to add activities for that person
 //a year is selected and 1 activity can be added for each activity type
 
@@ -325,33 +325,7 @@ $stickyselect = 0; //reset sticky select
 </select></td></tr>
 
 <!--Team Section of Form-->
-<tr style="height:3px;"><td style="background-color:black;"></td><td style="background-color:black;"></td><td style="background-color:black;"></td><td style="background-color:black;"></td></tr>
-<tr><td style="text-align:right;">Team: </td><td>
-<!-- //create team select combo box -->
-<select name="selectedteam" id="selectedteam">
-<option value = "0" selected="selected">Select a team...</option>
-<?php
-// get all teams for combo box
-require('../connecttopba.php');
-$q = 'SELECT * FROM teams ORDER BY TeamName';
-$r = mysqli_query($link, $q, MYSQLI_STORE_RESULT);
 
-// build teams combo box from above query
-while($pbateams = mysqli_fetch_array($r, MYSQLI_ASSOC))
-{
-	$teamid = $pbateams['TeamId'];
-	$pbateam = $pbateams['TeamName'];
-	//make sticky combobox
-	if(isset($formteam) && $formteam == $teamid){
-		echo '<option value = ' . $teamid . ' selected="selected">' . $pbateam . '</option>';}
-	else{
-		echo '<option value = ' . $teamid . '>' . $pbateam . '</option>';}
-}
-
-?>
-</select>
-</td>
-<td style="text-align:right; width:20%">Team Role: </td><td style="width:30%;"><input type="text" name="teamrole" value="<?php if(isset($formteamrole)) echo $formteamrole;?>"></td></tr>
 
 <!--Membership Section of Form-->
 <tr style="height:3px;"><td style="background-color:black;"></td><td style="background-color:black;"></td><td style="background-color:black;"></td><td style="background-color:black;"></td></tr>
@@ -411,61 +385,6 @@ while($pbacommittees = mysqli_fetch_array($r, MYSQLI_ASSOC))
 <tr style="height:3px;"><td style="background-color:black;"></td><td style="background-color:black;"></td><td style="background-color:black;"></td><td style="background-color:black;"></td></tr>
 
 <!--Awards Section of Form-->
-<tr><td style="text-align:right;">Award Name: </td><td>
-<!-- //create award select combo box -->
-<select name="selectedaward" id="selectedaward">
-<option value = "0" selected="selected">Select an award...</option>
-<?php
-// get all awards for combo box
-require('../connecttopba.php');
-$q = 'SELECT * FROM awards ORDER BY AwardName';
-$r = mysqli_query($link, $q, MYSQLI_STORE_RESULT);
-
-// build award combo box from above query
-while($pbaawards = mysqli_fetch_array($r, MYSQLI_ASSOC))
-{
-	$awardid = $pbaawards['AwardID'];
-	$pbaaward = $pbaawards['AwardName'];
-	$IsTeam = $pbaawards['IsTeamAward'] == "Yes" ? "true" : "false";
-	//make sticky combobox
-	if(isset($formaward) && $formaward == $awardid){
-		echo '<option value = ' . $awardid . ' data-team='.$IsTeam.' selected="selected">' . $pbaaward . '</option>';}
-	else{
-		echo '<option value = ' . $awardid . ' data-team='.$IsTeam.'>' . $pbaaward . '</option>';}
-}
-$stickyselect = 0; //reset sticky select for next combo box
-?>
-</select>
-</td>
-<td style="text-align:right;">Award Team: </td><td>
-<input type="text" name="noteam" id="noteam" value="Not Applicable" style="display:none;" disabled>
-<!-- //create team select combo box -->
-<select name="awardteam" id="awardteam">
-<option value = "0" selected="selected">Select a team...</option>
-<?php
-// get all teams for combo box
-require('../connecttopba.php');
-$q = 'SELECT * FROM teams ORDER BY TeamName';
-$r = mysqli_query($link, $q, MYSQLI_STORE_RESULT);
-
-// build teams combo box from above query
-while($pbateams = mysqli_fetch_array($r, MYSQLI_ASSOC))
-{
-	$teamid = $pbateams['TeamId'];
-	$pbateam = $pbateams['TeamName'];
-	//make sticky combobox
-	//if(isset($formteam) && $formteam == $teamid){
-	//	echo '<option value = ' . $teamid . ' selected="selected">' . $pbateam . '</option>';}
-	//else{
-		echo '<option value = ' . $teamid . '>' . $pbateam . '</option>';
-	//}
-}
-?>
-</select>
-</td>
-</tr>
-<tr><td></td><td></td><td style="text-align:right;">Award Comment: </td><td><input type="text" size="30" name="awardcomment" value="<?php //if(isset($formawardcomment)) echo $formawardcomment;?>"></td></tr>
-<tr style="height:3px;"><td style="background-color:black;"></td><td style="background-color:black;"></td><td style="background-color:black;"></td><td style="background-color:black;"></td></tr>
 
 <!--Accolades Section of Form-->
 <tr><td style="text-align:right;">Accolade: </td><td>

@@ -1,7 +1,7 @@
 <?php
-//Rev 5 21/8/2026 - added numberof documents to document button
-//this page is called either directly or via javascript from the team activity page
-//this page creates the table of results to display in that page
+//Rev 1 21/11/2026
+//this page is called either directly or via javascript from the team entries management page
+//this page creates the table of results to display in that page and a row to add another team entry
 if(isset($_GET['java']) && $_GET['java'] == 1)
 {
 	session_start();
@@ -99,7 +99,7 @@ mysqli_stmt_execute($stmt);
 $rdata = mysqli_stmt_get_result($stmt);
 $numberofrows = mysqli_num_rows($rdata);
 
-if($numberofrows > 0)
+if($numberofrows > 0) //get the last row to prepopulate the input boxes
 {
 	$x = mysqli_data_seek($rdata, $numberofrows-1); //goto end of results
 	$lastrow = mysqli_fetch_assoc($rdata);

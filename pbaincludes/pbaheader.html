@@ -1,4 +1,4 @@
-<!-- Rev 3 18/10/2026 - added Advanced user type
+<!-- Rev 4 23/11/2026 - changed maintenance to access level 3 for teams access
 This document is the header for every page on the site and includes the main menu.
 -->
 <!DOCTYPE HTML>
@@ -37,7 +37,7 @@ else
 	echo ' href="pbalogin.php"> Login</a></li>';}
 ?>
 	<li><a <?php echo ('Tables' == $page_title) ? 'class="active"' : '';
-		echo (!isset($_SESSION['accesslevel']) || $_SESSION['accesslevel'] < 4) ? 'style="color:grey;"' : 'href="pbatableupdate.php"' ?>>Maintenance</a></li>
+		echo (!isset($_SESSION['accesslevel']) || $_SESSION['accesslevel'] < 3) ? 'style="color:grey;"' : 'href="pbatableupdate.php"' ?>>Maintenance</a></li>
 
 <li style="float: right;">
 

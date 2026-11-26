@@ -1,6 +1,6 @@
 <?php
-//Rev 3 19/02/2026 - incidents added
-//this page is callled from the dlete buttons on the various activity pages
+//Rev 4 21/11/2026 - added team entry delete section
+//this page is callled from the delete buttons on the various activity pages
 //the selected record is deleted and the same activity list is refreshed on screen
 session_start();
 //delete award record

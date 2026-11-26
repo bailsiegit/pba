@@ -1,8 +1,8 @@
 <?php
-//Rev 2 14/8/2026 - added team column to match new awards structure
+//Rev 3 21/11/2026 - updated for new teams data structure
 //this page is part of the people group
 //this page lists all the awards the individual has won
-//this page lists all the awards the individual has won
+
 session_start();
 if(!isset($_SESSION['userid']) || time() - $_SESSION['timeoutstart'] > $_SESSION['timeoutlimit']) //check if user is logged in
 {

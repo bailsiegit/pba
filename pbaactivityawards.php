@@ -1,5 +1,5 @@
 <?php
-//Rev 6  25/8/2026 - added year of birth to name combo box
+//Rev 7 21/11/2026 - restructured team references in awards data
 //this page is part of the activity group
 //it displays award winners either by award of by year
 //it provides for adding award winners
@@ -153,7 +153,7 @@ while($pbaawards = mysqli_fetch_array($r, MYSQLI_ASSOC))
 <?php //echo "awardid is $formaward";?>
 <div id="teamfilterdiv" style="display:none;">
 Team filter
-<select name="awardteamfilter" id="awardteamfilter" onchange="displayByAward()">
+<select name="awardteamfilter" id="awardteamfilter" onchange="displayByTeam()">
 
 
 </select>
@@ -180,10 +180,10 @@ if($_SESSION['accesslevel'] > 2)
 		
 		if($row['Birthdate'] != "0000-00-00")
 		{
-			$yob = '('.substr($row['Birthdate'],0,4).')';
+			$yob = '('.substr($row['Birthdate'],0,4).')'; //if birthdate exists show year
 		}
 		else{
-			$yob = "";
+			$yob = ""; //if no birthdate show nothing
 		}echo '<option value="'.$row['MemberID'].'">'.$row['LastName'].', '.$row['FirstName'].$yob.'</option>';
 	}
 ?>
@@ -282,17 +282,33 @@ function displayByYear() {
 </script>
 <script>
 function displayByAward() {
-	var showteams;
+    var award = document.getElementById("selectedaward").value;
+	var teamfilter = document.getElementById("teamfilterdiv");
+    var xhr = new XMLHttpRequest();
+		xhr.open("GET", "pbadisplay_awards.php?aid=" + award + "&tid=None", true);
+
+    xhr.onreadystatechange = function() {
+        if (xhr.readyState == 4 && xhr.status == 200) {
+			if(award < 1) {
+				document.getElementById("displaydata").innerHTML = "";
+			}
+			else {
+				document.getElementById("displaydata").innerHTML = xhr.responseText;
+			}
+        }
+    };
+    xhr.send();
+	document.getElementById("addwinner").style.display="none";
+	getTeams();
+}
+</script>
+<script>
+function displayByTeam() {
     var award = document.getElementById("selectedaward").value;
 	var teamfilter = document.getElementById("teamfilterdiv");
 	var teamid = document.getElementById("awardteamfilter").value;
     var xhr = new XMLHttpRequest();
-	if(teamid > 0) {
 		xhr.open("GET", "pbadisplay_awards.php?aid=" + award + "&tid=" + teamid, true);
-	}
-	else {
-		xhr.open("GET", "pbadisplay_awards.php?aid=" + award + "&tid=0", true);
-	}
     xhr.onreadystatechange = function() {
         if (xhr.readyState == 4 && xhr.status == 200) {
 			if(award < 1) {
@@ -329,7 +345,7 @@ function getTeams() {
 }
 </script>
 <script>
-	//this puts the players names in the awards combo
+	//this puts the teams names for the selected year in the add award area combo
 	function getAddTeams() {
 		var year = document.getElementById("selectedyear").value;
 		//var team = document.getElementById("selectedteam").value;

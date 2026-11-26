@@ -1,5 +1,5 @@
 <?php
-//Rev 2 26/10/2026 - added viewer below results list
+//Rev 3 21/11/2026 - updated to handle teams data restructure
 //This page is reached from a button on various pages in the activity area
 //the page displays a list of files associated with the selected activity
 //the files can be viewed by clicking the view button
@@ -55,19 +55,9 @@ if(isset($_GET['actid']) || isset($_POST['actid']))
 	$qyr = "SELECT * FROM years WHERE YearId = ?";
 	$qact = ($getactivity != "tm") ? "SELECT $fields[$getactivity] FROM $activity[$getactivity] WHERE $actref[$getactivity] = ?" :
 	'SELECT 
-	CONCAT(
-	l.LeagueName, " ",
-	IF(gr.GradeName = "None","",CONCAT(gr.GradeName, " ")),
-	ge.GenderName, " ",
-	IF(d.DivisionName = "None","",CONCAT(d.DivisionName, " ")),
-	IF(tn.TeamName = "None","",CONCAT(tn.TeamName, " "))) AS TeamName
+	tt.TeamName
 	FROM teamentries te
-	JOIN leagues l ON te.LeagueId = l.LeagueId
-	JOIN seasons s ON te.SeasonId = s.SeasonId
-	JOIN grades gr ON te.GradeId = gr.GradeId
-	JOIN genders ge ON te.GenderID = ge.GenderID
-	JOIN divisions d ON te.DivisionId = d.DivisionId
-	JOIN teamnames tn ON te.TeamNameId = tn.TeamNameId
+	JOIN teamstext tt ON te.TeamEntryId = tt.TeamEntryId
 	WHERE te.TeamEntryId = ?';
 	require('../connecttopba.php');
 	$stmt = mysqli_prepare($link, $qyr);
@@ -87,26 +77,8 @@ if(isset($_GET['actid']) || isset($_POST['actid']))
 // process document Upload
 if(isset($_POST['uploadfile']) && !empty($_POST['docname']) && !empty($_FILES['filname']['name']))
 {
-	//save all the POST values into same variables as GET to refresh page after upload
-//	$getyear = htmlentities($_POST['yid']);
-//	$getactivity = htmlentities($_POST['actid']);
-//	$getactref = htmlentities($_POST['actrefid']);
 	$postfiltitle = htmlentities($_POST['docname']);
-//	$qyr = "SELECT * FROM years WHERE YearId = ?";
-//	$qact = "SELECT $fields[$getactivity] FROM $activity[$getactivity] WHERE $actref[$getactivity] = ?";
-//	require('../connecttopba.php');
-//	$stmt = mysqli_prepare($link, $qyr);
-//	mysqli_stmt_bind_param($stmt, "i", $getyear);
-//	mysqli_stmt_execute($stmt);
-//	$ryr = mysqli_stmt_get_result($stmt);
-//	$yrrow = mysqli_fetch_array($ryr, MYSQLI_ASSOC);
-//	$stmt = mysqli_prepare($link, $qact);
-//	mysqli_stmt_bind_param($stmt, "i", $getactref);
-//	mysqli_stmt_execute($stmt);
-//	$ract = mysqli_stmt_get_result($stmt);
-//	$actrow = mysqli_fetch_array($ract, MYSQLI_ASSOC);
-//	$yrtxt = $yrrow['YearText'];
-//	$actname = $actrow[$fields[$getactivity]];
+
 	// work out document number
 	$q = "SELECT MAX(DocIndex) as maxindex FROM documents WHERE Activity = ?";
 	$stmt = mysqli_prepare($link, $q);
@@ -135,30 +107,7 @@ if(isset($_POST['uploadfile']) && !empty($_POST['docname']) && !empty($_FILES['f
 	mysqli_stmt_bind_param($stmt, "ssii", $postfiltitle, $getactivity, $getactref, $getyear);
 	mysqli_stmt_execute($stmt);
 }
-//elseif(isset($_POST['uploadfile'])) //if doc name and/or upload file not entered, refresh page
-//{
-	// reset GET values from POST data to refresh page after POST failure
-//	$getyear = htmlentities($_POST['yid']);
-//	$getactivity = htmlentities($_POST['actid']);
-//	$getactref = htmlentities($_POST['actrefid']);
-	// get text for year and activity
-//	$qyr = "SELECT * FROM years WHERE YearId = ?";
-	// redo doc query
-//	$qact = "SELECT $fields[$getactivity] FROM $activity[$getactivity] WHERE $actref[$getactivity] = ?";
-//	require('../connecttopba.php');
-//	$stmt = mysqli_prepare($link, $qyr);
-//	mysqli_stmt_bind_param($stmt, "i", $getyear);
-//	mysqli_stmt_execute($stmt);
-//	$ryr = mysqli_stmt_get_result($stmt);
-//	$yrrow = mysqli_fetch_array($ryr, MYSQLI_ASSOC);
-//	$stmt = mysqli_prepare($link, $qact);
-//	mysqli_stmt_bind_param($stmt, "i", $getactref);
-//	mysqli_stmt_execute($stmt);
-//	$ract = mysqli_stmt_get_result($stmt);
-//	$actrow = mysqli_fetch_array($ract, MYSQLI_ASSOC);
-//	$yrtxt = $yrrow['YearText'];
-//	$actname = $actrow[$fields[$getactivity]];
-//}
+
 // page header
 echo '<h2>Document List</h2>';
 

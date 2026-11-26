@@ -1,5 +1,5 @@
 <?php
-//Rev 3 14/8/2026 - Added TeamName to display and rewrote SQL
+//Rev 4 21/11/2026 - updated to new teams structure and added name to delete warning
 //this page is called by java script from pbaactivityawards.php
 //it produces the text file to fill the displaydata <div>
 //it produces either a list of all award winners for a given year
@@ -46,7 +46,7 @@ if (isset($_GET['yid']) && is_numeric($_GET['yid']) || isset($yid))
 	aw.AwardWinId,
 	IF(aw.TeamId IS NULL," N/A", tt.TeamName) AS TeamName
     FROM awardwinners aw
-	JOIN teamstext tt ON aw.TeamId = tt.TeamEntryId
+	LEFT JOIN teamstext tt ON aw.TeamId = tt.TeamEntryId
     JOIN years y ON aw.YearId = y.YearId
     JOIN awards a ON aw.AwardId = a.AwardID
     JOIN members m ON aw.MembId = m.MemberID
@@ -83,7 +83,8 @@ if (isset($_GET['yid']) && is_numeric($_GET['yid']) || isset($yid))
 			if($_SESSION['accesslevel'] > 3)
 			{
 				echo '<tr><td>'.$row['AwardName'].'</td><td>'.$row['TeamName'].'<td><a href="pbaperson.php?pid='.$row['MembId'].'">'.$row['FirstName'].' '.$row['LastName'].'</a></td><td>'.$row['Comments'].'</td>
-				<td><a onclick="return confirm(\'Are you sure?\');" class="buttonlink" href="pbadeleterecords.php?aid='.$row['AwardWinId'].'&yid='.$row['YearId'].'">Delete</a></td></tr>';
+				<td><a onclick="return confirm(\'Are you sure - delete '.$row['FirstName'].' '.$row['LastName'].' record?\');
+				" class="buttonlink" href="pbadeleterecords.php?aid='.$row['AwardWinId'].'&yid='.$row['YearId'].'">Delete</a></td></tr>';
 			}
 			else
 			{
@@ -97,18 +98,19 @@ mysqli_close($link);
 }
 
 //process award selection - all recipents of selected award
-if (isset($_GET['aid']) && is_numeric($_GET['aid'])) 
+if (isset($_GET['aid'])) 
 {
 	$getaward = (int) $_GET['aid'];
-	$getteam = (int) $_GET['tid'];
+	$getteam = $_GET['tid'];
 	if($getaward < 1)
 	{
 		echo 'Please select an award.';
 	}
 	else{
-		if($getteam == 0) // show all winners regargless of team
+		if($getteam == "None") // show all winners regargless of team
 		{
-			// get a list of all the people who have won the award		
+			// get a list of all the people who have won the award
+			echo "Im in the right loop";
 			$q = 'SELECT 
 			aw.Comments,
 			a.AwardName,
@@ -132,25 +134,27 @@ if (isset($_GET['aid']) && is_numeric($_GET['aid']))
 		else
 		{
 			// get a list of all the people who have won the award for the selected team	
+			echo "Im in the wrong loop";
 			$q = 'SELECT
 			aw.Comments,
 			a.AwardName, 
 			y.YearText, 
 			m.FirstName, 
 			m.LastName, 
+			aw.AwardId,
 			aw.MembId,
-			IF(aw.TeamId IS NULL," N/A", tt.TeamName)
+			IF(aw.TeamId IS NULL," N/A", tt.TeamName) AS TeamName
 			FROM awardwinners aw
 			JOIN teamentries te ON aw.TeamId = te.TeamEntryId
 			JOIN years y ON aw.YearId = y.YearId
 			JOIN awards a ON aw.AwardId = a.AwardID 
 			JOIN members m ON aw.MembId = m.MemberID
 			LEFT JOIN teamstext tt ON aw.TeamId = tt.TeamEntryId
-			WHERE aw.AwardId = ? AND TeamName = ?
+			WHERE aw.AwardId = ? AND tt.TeamName = ?
 			ORDER BY aw.YearId DESC';
 			require('../connecttopba.php');
 			$stmt = mysqli_prepare($link, $q);
-			mysqli_stmt_bind_param($stmt, "ii", $getaward, $getteam);
+			mysqli_stmt_bind_param($stmt, "is", $getaward, $getteam);
 		}
 		mysqli_stmt_execute($stmt);
 		$r = mysqli_stmt_get_result($stmt);

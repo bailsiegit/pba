@@ -1,8 +1,8 @@
 <?php
-//Rev 2 14/8/2026 - added is grade? and pick hierachy to match new awards structure
-//this page is called from the maintenance item on the main menu
-//this page provides the ability to add to the base tables and
-//also make items in each base table active or Inactive
+//Rev 1 21/11/2026
+//this page is called from the maintenance sub menu item
+//this page provides the ability to add to the divisions table and
+//also make division active or Inactive
 
 session_start();
 //check that user is logged in and has not been idle for too long

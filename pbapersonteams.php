@@ -1,5 +1,5 @@
 <?php
-//Rev 1 19/11/2025
+//Rev 2 21/11/2026 - updated for new teams data structure
 //this page is part of the people group
 //this page list all the teams that the person has been on
 

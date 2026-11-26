@@ -1,8 +1,7 @@
 <?php
-//Rev 2 14/8/2026 - added is team? and pick hierachy to match new awards structure
-//this page is called from the maintenance item on the main menu
-//this page provides the ability to add to the base tables and
-//also make items in each base table active or Inactive
+//Rev 1 21/11/2026
+//this page is called from the maintenance sub menu item
+//this page provides the ability to add to the team entries table and
 
 session_start();
 //check that user is logged in and has not been idle for too long
@@ -22,7 +21,7 @@ $_SESSION['timeoutstart'] = time(); //reset login timeout marker
 <h2>Table Maintenance</h2>
 
 <?php
-if($_SESSION['accesslevel'] < 4) //check user has permissions for this page
+if($_SESSION['accesslevel'] < 3) //check user has permissions for this page
 {
 	//if not permitted show message and exit script
 	echo '<br><br>You do not have permission to access this page.';
@@ -66,7 +65,7 @@ Avoid using the "None" option wherever possible.<br><br>
 
 <form action="pbateamentries.php" method = "POST">
 <!-- //create year select combo box -->
-<select name="selectedyear" id="selectedyear" onclick="displayTeams()">	
+Teams for: <select name="selectedyear" id="selectedyear" onclick="displayTeams()">	
 <?php
 // get all year for combo box
 require('../connecttopba.php');

@@ -1,5 +1,5 @@
 <?php
-//Rev 1 14/8/2026
+//Rev 2 21/11/2026 - updated for new teams data structure
 //this page is called from pbaactivityawards.php when a team award is selected for display
 //this page then limits the teams combo box to only those teams 
 //that have members who have won the selected award
@@ -39,7 +39,7 @@ $getaward = (isset($_GET['aid'])) ? (int)$_GET['aid'] : $formaward;
 		}
 		else
 		{
-			echo '<option value="0">Select team...</option>';
+			echo '<option value="None">Select team...</option>';
 			while($row = mysqli_fetch_array($r, MYSQLI_ASSOC))
 			{
 				echo '<option value="'.$row['TeamName'].'">'.$row['TeamName'].'</option>';

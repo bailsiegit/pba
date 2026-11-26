@@ -1,5 +1,5 @@
 <?php
-//Rev 1 2/4/2026
+//Rev 2 21/11/2026 - updated awards and teams to new teams structure
 //this page is part of the reports group
 //it is called from the reports page after the selection of a year
 //a pdf of all activities for the club for the year is generated and downloaded

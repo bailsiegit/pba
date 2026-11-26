@@ -1,5 +1,5 @@
 <?php
-//Rev 1 5/8/2026
+//Rev 2 21/11/2026 - updated to new team data structure
 //this page is called from either the loading of pbaactivityteams.php
 //or the javascript on that page
 //this page then limits the players combo box in the add award area to only  

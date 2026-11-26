@@ -1,5 +1,5 @@
 <?php
-//Rev 2 21/8/2026 - added number of documents to document button
+//Rev 3 21/11/2026 - improved the SQL syntax and added name to delete warning
 //this page is called either directly or from javascript by the committee activity page
 //this page creates the table of results for display on that page
 if(isset($_GET['java']) && $_GET['java'] == 1)
@@ -111,7 +111,8 @@ if (mysqli_num_rows($committeeResult) > 0)
 		if($_SESSION['accesslevel'] > 3)
 		{
 			echo '<tr><td><a href="pbaperson.php?pid='.$committee['MembId'].'">'.$committee['FirstName'].' '.$committee['LastName'].'</a></td>
-				<td>'.$committee['Role'].'</td><td><a onclick="return confirm(\'Are you sure?\');" class="buttonlink" href="pbadeleterecords.php?yid='.$getyear.'&cid='.$getcommittee.'&cmid='.$committee['CommMembId'].'">Delete</a></td></tr>';
+				<td>'.$committee['Role'].'</td><td><a onclick="return confirm(\'Are you sure - delete '.$committee['FirstName'].' '.$committee['LastName'].' record?\');" 
+				class="buttonlink" href="pbadeleterecords.php?yid='.$getyear.'&cid='.$getcommittee.'&cmid='.$committee['CommMembId'].'">Delete</a></td></tr>';
 		}
 		else
 		{

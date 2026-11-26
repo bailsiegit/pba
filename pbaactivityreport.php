@@ -1,5 +1,5 @@
 <?php
-//Rev 5 6/9/2026 - added report by year feature
+//Rev 6 21/11/2026 - updated teams and awards for new teams structure
 //this page is part of the reports group
 //it is called from the reports page after the selection of a person
 //a pdf of all activities for the person is generated and downloaded

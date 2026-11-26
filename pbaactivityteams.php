@@ -1,5 +1,5 @@
 <?php
-//Rev 4 25/8/2026 - added year of birth to name combo box
+//Rev 5 21/11/2026 - updated to match new teams structure
 //this page is part of the activity group
 //it displays teams when a year and team name is selected
 //the teams pick list is dependent on the year selection
@@ -41,16 +41,18 @@ if(isset($_POST['downloadteam']) && $_POST['selectedteam'] > 0) {
 	$emailsfile = fopen($path, "w");
 	fputcsv($emailsfile, $titles); //put titles in output file
 		require('../connecttopba.php');
-		$q = 'SELECT members.FirstName, members.LastName, members.Birthdate, members.Mobile, members.Email, gp FROM	
-		(SELECT GamesPlayed AS gp, 
-		teams.TeamName AS tn, 
-		MembId AS mbid 
-		FROM teammembers 
-		INNER JOIN years ON teammembers.YearId = years.YearId
-		INNER JOIN teams ON teammembers.TeamId = teams.TeamId 
-		WHERE teammembers.YearId = ? AND teammembers.TeamId = ?)  
-		AS teamdata  
-		INNER JOIN members ON teamdata.mbid = members.MemberID';
+		$q = 'SELECT 
+		m.FirstName, 
+		m.LastName, 
+		m.Birthdate, 
+		m.Mobile, 
+		m.Email, 
+		tm.GamesPlayed 
+		FROM teammembers tm	 
+		JOIN years y ON tm.YearId = y.YearId
+		JOIN teamstext tt ON tm.TeamId = tt.TeamEntryId 
+		JOIN members m ON tm.MembId = m.MemberID
+		WHERE tm.YearId = ? AND tm.TeamId = ?';
 		$stmt = mysqli_prepare($link, $q);
 		mysqli_stmt_bind_param($stmt, "ii", $formyear, $formteam);
 		mysqli_stmt_execute($stmt);

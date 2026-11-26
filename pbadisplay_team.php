@@ -1,5 +1,5 @@
 <?php
-//Rev 5 21/8/2026 - added numberof documents to document button
+//Rev 6 21/11/2026 - updated page to new teams data structure and added name to delete warning
 //this page is called either directly or via javascript from the team activity page
 //this page creates the table of results to display in that page
 if(isset($_GET['java']) && $_GET['java'] == 1)
@@ -80,20 +80,13 @@ $stmt = mysqli_prepare($link, $teamQuery);
 mysqli_stmt_bind_param($stmt, "i", $getteam);
 mysqli_stmt_execute($stmt);
 $teamResult = mysqli_stmt_get_result($stmt);
-//if(empty($teamResult))
-//{
-//	$_SESSION['emptyteam'] = true;
-//}
-//else
-//{
-//	$_SESSION['emptyteam'] = false;
-//}
+
 if (!$teamResult) 
 {
 	die('Team query failed: ' . mysqli_error($link));
 }
 //is there any documents attached to the team
-$docsQuery = "SELECT DocName FROM Documents
+$docsQuery = "SELECT DocName FROM documents
 WHERE Activity = 'tm' AND ActivityRef = ?";
 $stmt = mysqli_prepare($link, $docsQuery);
 mysqli_stmt_bind_param($stmt, "i", $getteam);
@@ -168,7 +161,8 @@ if (mysqli_num_rows($teamResult) > 0)
 				echo '<tr><td><a href="pbaperson.php?pid='.$team['MemberID'].'">'.$team['FirstName'].' '.$team['LastName'].'</a></td>
 					<td>'.$team['Role'].'</td>
 					<td><a href="pbaaddgames.php?pid='.$team['MemberID'].'&tid='.$getteam.'&yid='.$getyear.'&gp='.$team['GamesPlayed'].'">'.$team['GamesPlayed'].'</a></td>
-					<td><a onclick="return confirm(\'Are you sure?\');" class="buttonlink" href="pbadeleterecords.php?tmid='.$team['TeamMembId'].'&yid='.$getyear.'&tid='.$getteam.'">
+					<td><a onclick="return confirm(\'Are you sure - '.$team['FirstName'].' '.$team['LastName'].' record?\');
+					" class="buttonlink" href="pbadeleterecords.php?tmid='.$team['TeamMembId'].'&yid='.$getyear.'&tid='.$getteam.'">
 					Delete</a></td></tr>';
 			}
 			elseif($_SESSION['accesslevel'] > 2)
