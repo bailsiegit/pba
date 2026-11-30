@@ -74,7 +74,7 @@ if (!$committeeResult)
    die('committee query failed: ' . mysqli_error($link));
 }
 //is there any documents attached to the committee
-$docsQuery = "SELECT DocName FROM Documents
+$docsQuery = "SELECT DocName FROM documents
 WHERE Activity = 'cm' AND ActivityRef = ? AND YearId = ?";
 $stmt = mysqli_prepare($link, $docsQuery);
 mysqli_stmt_bind_param($stmt, "ii", $getcommittee, $getyear);
