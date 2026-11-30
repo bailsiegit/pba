@@ -1,5 +1,5 @@
 <?php
-//Rev 3 17/3/2026 - changed names list from select element to table
+//Rev 3 24/11/2026 - updated for new team structure
 //this page is for copying a team from one year to the next
 //the person and role is copied across to the new team
 //when doen the new team is displayed
@@ -86,7 +86,7 @@ mysqli_stmt_execute($stmt);
 $ryear = mysqli_stmt_get_result($stmt);
 $yeartext = mysqli_fetch_assoc($ryear);
 //get from-team name to show on page
-$qteam = "SELECT TeamName FROM teams WHERE TeamId = ?";
+$qteam = "SELECT TeamName FROM teamstext WHERE TeamEntryId = ?";
 $stmt = mysqli_prepare($link, $qteam);
 mysqli_stmt_bind_param($stmt, "i", $formteam);
 mysqli_stmt_execute($stmt);
@@ -104,7 +104,7 @@ echo '<h2>Copy Team List to:</h2>';
 <input type="hidden" name="fromteam" value="<?php echo $formteam; ?>">
 <input type="hidden" name="fromyear" value="<?php echo $formyear; ?>">
 <!-- //create year select combo box -->
-<select name="selectedyear" id="selectedyear">	
+<select name="selectedyear" id="selectedyear" onchange="getTeams()">	
 <?php
 // get all year for combo box
 require('../connecttopba.php');
@@ -121,6 +121,7 @@ while($pbayears = mysqli_fetch_array($r, MYSQLI_ASSOC))
 	if(date("Y") == $pbayear)
 	{
 		// set current to selected as this is the most likely requirement
+		$currentyearid = $yearid;
 		echo '<option value = ' . $yearid . ' selected="selected">' . $pbayear . '</option>'; //select the current year as that is most likely
 	}
 	else
@@ -130,28 +131,13 @@ while($pbayears = mysqli_fetch_array($r, MYSQLI_ASSOC))
 }
 ?>
 </select>
+
 <!-- //create team select combo box -->
 <select name="selectedteam" id="selectedteam">
 
 <?php
 // populate teams combo box
-$q = "SELECT * FROM teams ORDER BY TeamName";
-$r = mysqli_query($link, $q, MYSQLI_STORE_RESULT);
-$pbateams = mysqli_fetch_array($r, MYSQLI_ASSOC);
-
-//build team selection combo
-while($pbateams = mysqli_fetch_array($r, MYSQLI_ASSOC))
-{
-	if($pbateams['TeamId'] == $formteam)
-	{
-		//select the from team as that is likely or close in the list of teams
-		echo '<option value = '.$pbateams['TeamId'].' selected="selected">'.$pbateams['TeamName'].'</option>';
-	}
-	else
-	{
-		echo '<option value='.$pbateams['TeamId'].'>'.$pbateams['TeamName'].'</option>';
-	}
-}
+include('pbaget_teamsforteamcopy.php');
 
 ?>
 </select>
@@ -213,5 +199,17 @@ if (mysqli_num_rows($teamResult) > 0)
 <?php
 include('pbaincludes/pbafooter.html');
 ?>
-
+<script>
+function getTeams() {
+	var formyear = document.getElementById("selectedyear").value;
+	var xhr = new XMLHttpRequest();
+	xhr.open("GET", "pbaget_teamsforteamcopy.php?cyid=" + formyear + "&java=1", true);
+	xhr.onreadystatechange = function() {
+        if (xhr.readyState == 4 && xhr.status == 200) {
+				document.getElementById("selectedteam").innerHTML = xhr.responseText;
+        }
+    };
+	xhr.send();
+}
+</script>
 </body></html>

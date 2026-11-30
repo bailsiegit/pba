@@ -1,5 +1,5 @@
 <?php
-//Rev 3 23/4/2026 Added accolade to list of activities that can be added
+//Rev 5 23/11/2026 - removed team and award sections due to team data restructure
 //this page is called from the pbaperson page to add activities for that person
 //a year is selected and 1 activity can be added for each activity type
 
@@ -122,24 +122,51 @@ if(isset($_POST['savechanges']))
 	}
 	//process awards records
 	$formaward = htmlentities(trim($_POST['selectedaward']));
+	$formawardteam = htmlentities(trim($_POST['awardteam']));
 	$formawardcomment = htmlentities(trim($_POST['awardcomment']));
 	if($formaward > 0){
-		$sql = "INSERT IGNORE INTO awardwinners (MembId, AwardId, Comments, YearId) VALUES (?, ?, ?, ?)";
+		//check if award is team based
+		$sql = "SELECT IsTeamAward FROM awards WHERE AwardId = ?";
 		//connect to database
 		require('../connecttopba.php');
-		// run insert query
 		$stmt = mysqli_prepare($link, $sql);
-		mysqli_stmt_bind_param($stmt, "iisi", $formmembid, $formaward, $formawardcomment, $formyear);
+		mysqli_stmt_bind_param($stmt, "i", $formaward);
 		mysqli_stmt_execute($stmt);
-		if(mysqli_stmt_affected_rows($stmt) == 1)
+		$awquery = mysqli_stmt_get_result($stmt);
+		$awarddata = mysqli_fetch_assoc($awquery);
+		//check person is in selected team
+		$sql = "SELECT * FROM teammembers WHERE TeamId = ? AND YearId = ? AND MembId = ?";
+		$stmt = mysqli_prepare($link, $sql);
+		mysqli_stmt_bind_param($stmt, "iii", $formawardteam, $formyear, $formmembid);
+		mysqli_stmt_execute($stmt);
+		$results = mysqli_stmt_store_result($stmt);
+		$isinteam = mysqli_stmt_num_rows($stmt);
+		if($awarddata['IsTeamAward'] == "Yes" AND $formawardteam == 0)
 		{
-			$countadds++;
+			echo '<span style="color:red;">Award requires team selection.</span><br>';
 		}
-		elseif(mysqli_stmt_affected_rows($stmt) == 0)
+		elseif($awarddata['IsTeamAward'] == "Yes" AND $isinteam == 0)
 		{
-			$duplicates++;
+			echo '<span style="color:red;">'.$formfn.' is not in the team selected in the award section.</span><br>';
 		}
-		mysqli_close($link);
+		else
+		{
+			$sql = "INSERT IGNORE INTO awardwinners (MembId, AwardId, TeamId, Comments, YearId) VALUES (?, ?, ?, ?, ?)"; 
+			
+			// run insert query
+			$stmt = mysqli_prepare($link, $sql);
+			mysqli_stmt_bind_param($stmt, "iiisi", $formmembid, $formaward, $formawardteam, $formawardcomment, $formyear);
+			mysqli_stmt_execute($stmt);
+			if(mysqli_stmt_affected_rows($stmt) == 1)
+			{
+				$countadds++;
+			}
+			elseif(mysqli_stmt_affected_rows($stmt) == 0)
+			{
+				$duplicates++;
+			}
+		}
+			mysqli_close($link);
 	}
 	
 	//process accolade record
@@ -298,32 +325,7 @@ $stickyselect = 0; //reset sticky select
 </select></td></tr>
 
 <!--Team Section of Form-->
-<tr style="height:3px;"><td style="background-color:black;"></td><td style="background-color:black;"></td><td style="background-color:black;"></td><td style="background-color:black;"></td></tr>
-<tr><td style="text-align:right;">Team: </td><td>
-<!-- //create team select combo box -->
-<select name="selectedteam" id="selectedteam">
-<option value = "0" selected="selected">Select a team...</option>
-<?php
-// get all teams for combo box
-require('../connecttopba.php');
-$q = 'SELECT * FROM teams ORDER BY TeamName';
-$r = mysqli_query($link, $q, MYSQLI_STORE_RESULT);
 
-// build teams combo box from above query
-while($pbateams = mysqli_fetch_array($r, MYSQLI_ASSOC))
-{
-	$teamid = $pbateams['TeamId'];
-	$pbateam = $pbateams['TeamName'];
-	//make sticky combobox
-	if(isset($formteam) && $formteam == $teamid){
-		echo '<option value = ' . $teamid . ' selected="selected">' . $pbateam . '</option>';}
-	else{
-		echo '<option value = ' . $teamid . '>' . $pbateam . '</option>';}
-}
-
-?>
-</td>
-<td style="text-align:right; width:20%">Team Role: </td><td style="width:30%;"><input type="text" name="teamrole" value="<?php if(isset($formteamrole)) echo $formteamrole;?>"></td></tr>
 
 <!--Membership Section of Form-->
 <tr style="height:3px;"><td style="background-color:black;"></td><td style="background-color:black;"></td><td style="background-color:black;"></td><td style="background-color:black;"></td></tr>
@@ -383,33 +385,6 @@ while($pbacommittees = mysqli_fetch_array($r, MYSQLI_ASSOC))
 <tr style="height:3px;"><td style="background-color:black;"></td><td style="background-color:black;"></td><td style="background-color:black;"></td><td style="background-color:black;"></td></tr>
 
 <!--Awards Section of Form-->
-<tr><td style="text-align:right;">Award Name: </td><td>
-<!-- //create award select combo box -->
-<select name="selectedaward" id="selectedaward">
-<option value = "0" selected="selected">Select an award...</option>
-<?php
-// get all awards for combo box
-require('../connecttopba.php');
-$q = 'SELECT * FROM awards ORDER BY AwardName';
-$r = mysqli_query($link, $q, MYSQLI_STORE_RESULT);
-
-// build award combo box from above query
-while($pbaawards = mysqli_fetch_array($r, MYSQLI_ASSOC))
-{
-	$awardid = $pbaawards['AwardID'];
-	$pbaaward = $pbaawards['AwardName'];
-	//make sticky combobox
-	if(isset($formaward) && $formaward == $awardid){
-		echo '<option value = ' . $awardid . ' selected="selected">' . $pbaaward . '</option>';}
-	else{
-		echo '<option value = ' . $awardid . '>' . $pbaaward . '</option>';}
-}
-$stickyselect = 0; //reset sticky select for next combo box
-?>
-</select>
-</td>
-<td style="text-align:right;">Award Comment: </td><td><input type="text" size="30" name="awardcomment" value="<?php if(isset($formawardcomment)) echo $formawardcomment;?>"></td></tr>
-<tr style="height:3px;"><td style="background-color:black;"></td><td style="background-color:black;"></td><td style="background-color:black;"></td><td style="background-color:black;"></td></tr>
 
 <!--Accolades Section of Form-->
 <tr><td style="text-align:right;">Accolade: </td><td>
@@ -488,6 +463,26 @@ while ($accroles = mysqli_fetch_array($r, MYSQLI_ASSOC)) {
 <?php
 include('pbaincludes/pbafooter.html');
 ?>
+<script>
+const select = document.getElementById("selectedaward");
+
+select.addEventListener("change", function () {
+
+    const option = this.options[this.selectedIndex];
+    const isTeam = option.dataset.team == "true";
+
+	const notteam = document.getElementById("noteam");
+    const team = document.getElementById("awardteam");
+
+	team.style.display = isTeam ? "block" : "none";
+	notteam.style.display = isTeam ? "none" : "block";
+
+    if (!isTeam)
+        team.value = "54"; //value for Individual - TeamId
+	else
+		team.value = "0"; //reset team list
+});		
+</script>
 <script>
 function checkCustomOptionAcc() {
     var select = document.getElementById("selectedaccolade");

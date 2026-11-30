@@ -1,9 +1,9 @@
 <?php
-//Rev 2 3/6/2026 - odrered teams alphabetically
+//Rev 3 21/11/2026 - updated for new teams data structure
 //this page is called from either the loading of pbaactivityteams.php
 //or the javascript on that page
 //this page then limits the teams combo box to only those teams 
-//that have members for the selected year
+//that have team entries for the selected year
 if(isset($_GET['java']) && $_GET['java'] == 1)
 {
 	session_start();
@@ -27,10 +27,14 @@ if (!$ryear)
     die('Year query failed: ' . mysqli_error($link));
 }
 $yeartext = mysqli_fetch_assoc($ryear);
-//find teams that have members for selected year
-$teamQuery = "SELECT teammembers.TeamId, TeamName FROM (teams 
-INNER JOIN teammembers ON teams.TeamId = teammembers.TeamId) 
-WHERE teammembers.YearId = ? GROUP BY TeamName ORDER BY TeamName";
+
+//find teams for the year
+$teamQuery = "SELECT
+te.TeamEntryId,
+tt.TeamName
+FROM teamentries te
+JOIN teamstext tt ON te.TeamEntryId = tt.TeamEntryId
+WHERE te.YearId = ?";
 $stmt = mysqli_prepare($link, $teamQuery);
 mysqli_stmt_bind_param($stmt, "i", $year);
 mysqli_stmt_execute($stmt);
@@ -45,8 +49,8 @@ if (mysqli_num_rows($teamResult) > 0) //if teams are found populate combo box
 	echo '<option value="0">Select team...</option>';
     while ($team = mysqli_fetch_assoc($teamResult)) 
 	{
-		$selected = ($getteam == $team['TeamId']) ? ' selected="selected"' : '';
-        echo '<option value="' . $team['TeamId'] . '"'.$selected.'>' . $team['TeamName'] . '</option>';
+		$selected = ($getteam == $team['TeamEntryId']) ? ' selected="selected"' : '';
+        echo '<option value="' . $team['TeamEntryId'] . '"'.$selected.'>' . $team['TeamName'] . '</option>';
     }
 } 
 else 
