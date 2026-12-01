@@ -27,6 +27,6 @@ $year = (isset($_GET['yid'])) ? (int) $_GET['yid'] : $addyear;
 	echo '<option value="0">Select team...</option>';
 	while($row = mysqli_fetch_array($r, MYSQLI_ASSOC))
 	{
-		echo '<option value="'.$row['TeamId'].'">'.$row['TeamName'].'</option>';
+		echo '<option value="'.$row['TeamEntryId'].'">'.$row['TeamName'].'</option>';
 	}
 ?>

@@ -1,5 +1,5 @@
 <?php
-//Rev 7 21/11/2026 - restructured team references in awards data
+//Rev 8 1/12/20226 - updated to match new team structure
 //this page is part of the activity group
 //it displays award winners either by award of by year
 //it provides for adding award winners
@@ -43,7 +43,7 @@ if(isset($_POST['addedname']) && $_POST['addedname'] > 0 && isset($_POST['addeda
 	$addaward = htmlentities(trim($_POST['addedaward']));
 	$addyear = htmlentities(trim($_POST['selectedyear']));
 	$addcomment = htmlentities(trim($_POST['addedcomment']));
-	$addteam = isset($_POST['addedteam']) ? (int) htmlentities($_POST['addedteam']) : 54;
+	$addteam = isset($_POST['addedteam']) ? (int) htmlentities($_POST['addedteam']) : NULL;
 	//check if team is included when required
 	$q = "SELECT * FROM awards WHERE AwardID = ?";
 	require('../connecttopba.php');
@@ -150,7 +150,7 @@ while($pbaawards = mysqli_fetch_array($r, MYSQLI_ASSOC))
 }
 ?>
 </select>
-<?php //echo "awardid is $formaward";?>
+
 <div id="teamfilterdiv" style="display:none;">
 Team filter
 <select name="awardteamfilter" id="awardteamfilter" onchange="displayByTeam()">
@@ -225,8 +225,7 @@ if($_SESSION['accesslevel'] > 2)
 	
 ?>
 	</select><br>
-	<!--<input type="hidden" name="addedteam" id="hiddenteam">
-	<br>
+
 	<!-- add award comment input-->
 	Comment: <input type="text" name="addedcomment" size="40" style="margin-top:3px;">
 	
@@ -326,6 +325,7 @@ function displayByTeam() {
 </script>
 <script>
 function getTeams() {
+	//this gets the teams for the selected award for filtering the results
 	var award = document.getElementById("selectedaward").value;
 	var xhr = new XMLHttpRequest();
 	xhr.open("GET", "pbaget_awardteams.php?aid=" + award, true);
@@ -348,8 +348,6 @@ function getTeams() {
 	//this puts the teams names for the selected year in the add award area combo
 	function getAddTeams() {
 		var year = document.getElementById("selectedyear").value;
-		//var team = document.getElementById("selectedteam").value;
-		//var players = document.getElementById("addedteam");
 		var xhr = new XMLHttpRequest();
 		xhr.open("GET", "pbaget_teamsforawardyear.php?java=1&yid=" + year, true);
 		xhr.onreadystatechange = function() {
@@ -368,18 +366,13 @@ select.addEventListener("change", function () {
     const option = this.options[this.selectedIndex];
     const isTeam = option.dataset.award == "Yes";
 	var addteam = document.getElementById("addedteam");
-	var hidteam = document.getElementById("hiddenteam");
 
 	if(isTeam) {
 		addteam.disabled = false;
 		addteam.value = 0;
-		hidteam.disabled = true;
 	}
 	else {
 		addteam.disabled = true;
-		addteam.value = 54;
-		hidteam.value = 54;
-		hidteam.disabled = false;
 	}
 });		
 </script>
