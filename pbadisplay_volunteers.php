@@ -68,7 +68,12 @@ if (!$volunteerResult)
 {
    die('volunteer query failed: ' . mysqli_error($link));
 }
-echo '</td><td style="width:50%; background:white; border:0px;">  </td></tr></table>';
+echo '</td><td style="width:50%; background:white; border:0px;">';
+	if($_SESSION['accesslevel'] > 3)
+	{
+		echo '   <a style="margin:40px 0px 0px 0px;" class="buttonlink" href="pbacopyvolunteers.php?yid='.$getyear.'">Copy Volunteers</a>';
+	}
+echo '</td></tr></table>';
 echo '<p> </p><table width="90%">';
 if (mysqli_num_rows($volunteerResult) > 0) 
 {
@@ -97,7 +102,7 @@ if (mysqli_num_rows($volunteerResult) > 0)
 		{
 			echo '<tr><td><a href="pbaperson.php?pid='.$volunteer['MemberId'].'">'.$volunteer['FirstName'].' '.$volunteer['LastName'].'</a></td>
 				<td>'.$volunteer['Role'].'</td><td>'.$volunteer['Details'].'</td>
-				<td><a onclick="return confirm(\'Are you sure?\');" class="buttonlink" href="pbadeleterecords.php?vid='.$volunteer['VolId'].'&yid='.$getyear.'">Delete</a></td></tr>';
+				<td><a onclick="return confirm(\'Are you sure, delete '.$volunteer['FirstName'].' '.$volunteer['LastName'].' record?\');" class="buttonlink" href="pbadeleterecords.php?vid='.$volunteer['VolId'].'&yid='.$getyear.'">Delete</a></td></tr>';
 		}
 		else
 		{

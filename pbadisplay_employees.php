@@ -48,7 +48,7 @@ if(strlen($getrole) == 1)//if $getrole is zero then display for selected year
 	echo '<table style="width:100%"><tr><td style="width:50%; background:white; border:0px;">'; // set up layout table to show copy button
 	echo '<h4>'.$yeartext['YearText'].' - Employees</h4></td>';
 	echo '<td style="width:50%; background:white; border:0px;">';
-	echo '   <a style="margin:40px 0px 0px 0px;" class="buttonlink" href="pbacopyemployees.php?yid='.$getyear.'">Copy Employees</a>';
+	//echo '   <a style="margin:40px 0px 0px 0px;" class="buttonlink" href="pbacopyemployees.php?yid='.$getyear.'">Copy Employees</a>';
 	echo '</td></tr></table>';
 }
 else //if $getrole has something other than zero, display for selected role
@@ -69,7 +69,12 @@ if (!$employeeResult)
 {
    die('employee query failed: ' . mysqli_error($link));
 }
-echo '</td><td style="width:50%; background:white; border:0px;">  </td></tr></table>';
+echo '</td><td style="width:50%; background:white; border:0px;">';
+	if($_SESSION['accesslevel'] > 3)
+	{
+		echo '   <a style="margin:40px 0px 0px 0px;" class="buttonlink" href="pbacopyemployees.php?yid='.$getyear.'">Copy Employees</a>';
+	}
+	echo '</td></tr></table>';
 echo '<p> </p><table width="90%">';
 if (mysqli_num_rows($employeeResult) > 0) 
 {
@@ -98,7 +103,7 @@ if (mysqli_num_rows($employeeResult) > 0)
 		{
 			echo '<tr><td><a href="pbaperson.php?pid='.$employee['MemberId'].'">'.$employee['FirstName'].' '.$employee['LastName'].'</a></td>
 				<td>'.$employee['Role'].'</td><td>'.$employee['Details'].'</td>
-				<td><a onclick="return confirm(\'Are you sure?\');" class="buttonlink" href="pbadeleterecords.php?eid='.$employee['EmpId'].'&yid='.$getyear.'">Delete</a></td></tr>';
+				<td><a onclick="return confirm(\'Are you sure, delete '.$employee['FirstName'].' '.$employee['LastName'].' record?\');" class="buttonlink" href="pbadeleterecords.php?eid='.$employee['EmpId'].'&yid='.$getyear.'">Delete</a></td></tr>';
 		}
 		else
 		{

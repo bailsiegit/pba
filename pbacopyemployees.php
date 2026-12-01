@@ -1,5 +1,5 @@
 <?php
-//Rev 2 16/3/2026 - changed names list from select element to table
+//Rev 2 1/12/2026 - changed names list from select element to table
 //this page is for copying employees from one year to the next
 //the person and role is copied across to the new year
 //when done the new year employees are displayed
@@ -16,9 +16,6 @@ $page_title = 'Activity';
 include('pbaincludes/pbaheader.html');
 
 $_SESSION['timeoutstart'] = time();
-echo '<pre>';
-print_r($_POST);
-echo '</pre>';
 ?>
 
 <?php
@@ -49,23 +46,22 @@ if(isset($_POST['copyemployee']))
 		//work through selectedcopies array creating new records
 		foreach($selectedcopies as $value)
 		{
-			if(!empty($value['id']))
-			{
-			$cleanvalue = htmlentities($value['id']); //this is the persons memberid
-			$cleanrole = htmlentities(trim($value['rl']));
+			$cleanvalue = htmlentities($value); //this is the employee record id (EmpId)
+			$cleanmembid = htmlentities($_POST['mb'.$cleanvalue]);
+			$cleanrole = htmlentities($_POST['rl'.$cleanvalue]);
+			$cleandetails = htmlentities($_POST['dt'.$cleanvalue]);
 
 			//create new record
-			$q = "INSERT IGNORE INTO employees (MembId, Role, Year) VALUES (?, ?, ?)";
+			$q = "INSERT IGNORE INTO employees (MembId, Role, Details, YearId) VALUES (?, ?, ?, ?)";
 			$stmt = mysqli_prepare($link, $q);
-			mysqli_stmt_bind_param($stmt, "isi", $cleanvalue, $cleanrole, $selectedyear);
+			mysqli_stmt_bind_param($stmt, "issi", $cleanmembid, $cleanrole, $cleandetails, $selectedyear);
 			mysqli_stmt_execute($stmt);
 			$r = mysqli_stmt_get_result($stmt);
-			}
 		}
 		
 		// once new records completed show new employee
-		//header('Location: pbaactivityemployee.php?yid='.$selectedyear.'');
-		//exit();
+		header('Location: pbaactivityemployee.php?yid='.$selectedyear.'');
+		exit();
 	}
 }
 //save GET values if sent
@@ -89,7 +85,7 @@ $ryear = mysqli_stmt_get_result($stmt);
 $yeartext = mysqli_fetch_assoc($ryear);
 
 echo '<h3>'.$yeartext['YearText'].' - Employees</h3>';
-echo '<h2>Copy Employee List to:</h2>';
+echo '<h2>Copy Employees to:</h2>';
 ?>
 <!--search criteria form-->
 <form action="pbacopyemployees.php" method = "POST">
@@ -131,8 +127,8 @@ while($pbayears = mysqli_fetch_array($r, MYSQLI_ASSOC))
 
 <hr>
 <table><tr><td style="border:0px; background-color:white;"> <!--table to layout lower page-->
-<div style="height:80px; overflow-y:auto;">
-<table><tr><th>Select</th><th>Name</th><th>Role</th> <!--table to layout names and roles-->
+
+<table><tr><th>Select</th><th>Name</th><th>Role</th><th>Details</th></tr> <!--table to layout names and roles-->
 
 <?php
 // load employee details
@@ -141,12 +137,14 @@ SELECT
 	mb.FirstName,
 	mb.LastName,
 	em.MembId,
-	em.Role
+	em.Role,
+	em.Details,
+	em.EmpId
 FROM employees em
-INNER JOIN members mb
+JOIN members mb
 ON em.MembId = mb.MemberID
 WHERE
-	em.Year = ?
+	em.YearId = ?
 ORDER BY mb.LastName, mb.FirstName
 ";
 require('../connecttopba.php');
@@ -159,17 +157,16 @@ if (!$employeeResult)
 {
 	die('employee query failed: ' . mysqli_error($link));
 }
-$id = 'id';
-$rl = 'rl';
+
 if (mysqli_num_rows($employeeResult) > 0) 
 {	
-	$i = 0; //array row number
+	
 	while ($employee = mysqli_fetch_assoc($employeeResult)) 
 	{
-		echo '<tr><td style="border:0px; background-color:white;"><input type="checkbox" name="checked['.$i.']['.$id.']" value="'.$employee['MembId'].'"></td>';
-		echo '<td style="border:0px; background-color:white;">'.$employee['FirstName'].' '.$employee['LastName'].'</td>';
-		echo '<td style="border:0px; background-color:white;"><input type="text" name="checked['.$i.']['.$rl.']" value="'.$employee['Role'].'"></td></tr>';
-		$i++;
+		echo '<tr><td style="border:0px; background-color:white;"><input type="checkbox" name="checked[]" value="'.$employee['EmpId'].'"></td>';
+		echo '<td style="border:0px; background-color:white;"><input type="hidden" name="mb'.$employee['EmpId'].'" value="'.$employee['MembId'].'">'.$employee['FirstName'].' '.$employee['LastName'].'</td>';
+		echo '<td style="border:0px; background-color:white;"><input type="text" name="rl'.$employee['EmpId'].'" value="'.$employee['Role'].'"></td>';
+		echo '<td style="border:0px; background-color:white;"><input type="text" name="dt'.$employee['EmpId'].'" value="'.$employee['Details'].'"></td></tr>';
 	}
 	
 }

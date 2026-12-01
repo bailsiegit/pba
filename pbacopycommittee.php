@@ -174,10 +174,10 @@ SELECT
 	cm.MembId,
 	cm.Role
 FROM committeememb cm
-INNER JOIN members mb
+JOIN members mb
 ON cm.MembId = mb.MemberID
 WHERE
-	cm.Year = ? AND
+	cm.YearId = ? AND
 	cm.CommId = ?";
 require('../connecttopba.php');
 $stmt = mysqli_prepare($link, $committeeQuery);

@@ -1,5 +1,5 @@
 <?php
-//Rev 2 21/4/2026 - added timeout check
+//Rev 3 30/11/2026 - clarified delete alert message
 //this page is called either directly or via javascript from the membership activity page
 //this page creates the table of results to display on that page
 if(isset($_GET['java']) && $_GET['java'] == 1)
@@ -95,7 +95,7 @@ if (mysqli_num_rows($membershipResult) > 0)
 			echo '<tr><td><a href="pbaperson.php?pid='.$membership['mbid'].'">'.$membership['FirstName'].' '.$membership['LastName'].'</a></td>
 			<td>'.$membership['st'].'</td><td>'.$membership['end'].'</td><td>'.$membership['rc'].'</td>
 			<td><a class="buttonlink" href="pbaeditmembership.php?msid='.$membership['msid'].'">Edit</a></td>
-			<td><a onclick="return confirm(\'Are you sure?\');" class="buttonlink" href="pbadeleterecords.php?msid='.$membership['msid'].'
+			<td><a onclick="return confirm(\'Are you sure, delete '.$membership['FirstName'].' '.$membership['LastName'].' record?\');" class="buttonlink" href="pbadeleterecords.php?msid='.$membership['msid'].'
 			&yid='.$getyear.'&mid='.$getmembership.'">Delete</a></td></tr>';
 		}
 		elseif($_SESSION['accesslevel'] > 2)

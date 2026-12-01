@@ -165,7 +165,7 @@ while($pbamemberships = mysqli_fetch_array($r, MYSQLI_ASSOC))
 
 <hr>
 <table><tr><td style="border:0px; background-color:white;"> <!--table to layout lower page-->
-<table><tr><th>Select</th><th>Name</th><th>Start</th> <!--table to layout names list-->
+<table><tr><th>Select</th><th>Name</th><th>Start</th><th>Receipt</th></tr> <!--table to layout names list-->
 
 <?php
 // load membership details

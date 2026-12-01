@@ -1,5 +1,5 @@
 <?php
-//Rev 1 19/11/2025
+//Rev 1 30/11/2026
 //this page is for copying a volunteer from one year to the next
 //the person and role is copied across to the new year
 
@@ -28,9 +28,9 @@ if($_SESSION['accesslevel'] < 4)
 
 <?php
 //has copy been submitted
-if(isset($_POST['copyteam']))
+if(isset($_POST['copyvolunteers']))
 {
-	$formyear = $_POST['fromyear'];
+	$formyear = $_POST['selectedyear'];
 	
 	if(!isset($_POST['checked']))
 	{
@@ -40,14 +40,17 @@ if(isset($_POST['copyteam']))
 	{
 		require('../connecttopba.php');
 		$selectedcopies = $_POST['checked'];
+		$selectedyear = htmlentities($_POST['selectedyear']);
 		foreach($selectedcopies as $value)
 		{
-			$cleanvalue = htmlentities($value);
-			$cleanrole = htmlentities($_POST[$cleanvalue]);
+			$cleanvalue = htmlentities($value); //this is the volunteer record id (VolId)
+			$cleanmembid = htmlentities($_POST['mb'.$cleanvalue]);
+			$cleanrole = htmlentities($_POST['rl'.$cleanvalue]);
+			$cleandetails = htmlentities($_POST['dt'.$cleanvalue]);
 			//create new record
-			$q = "INSERT IGNORE INTO volunteers (MembId, Role, Year) VALUES (?, ?, ?)";
+			$q = "INSERT IGNORE INTO volunteers (MembId, Role, Details, YearId) VALUES (?, ?, ?, ?)";
 			$stmt = mysqli_prepare($link, $q);
-			mysqli_stmt_bind_param($stmt, "isi", $cleanvalue, $cleanrole, $formyear);
+			mysqli_stmt_bind_param($stmt, "issi", $cleanmembid, $cleanrole, $cleandetails, $selectedyear);
 			mysqli_stmt_execute($stmt);
 			$r = mysqli_stmt_get_result($stmt);
 		}
@@ -120,7 +123,7 @@ while($pbayears = mysqli_fetch_array($r, MYSQLI_ASSOC))
 
 <hr>
 <table><tr><td style="border:0px; background-color:white;"> <!--table to layout lower page-->
-<table><tr><th>Select</th><th>Name</th><th>Role</th> <!--table to layout names list-->
+<table><tr><th>Select</th><th>Name</th><th>Role</th><th>Details</th></tr> <!--table to layout names list-->
 
 <?php
 // load volunteer details
@@ -129,12 +132,14 @@ SELECT
 	mb.FirstName,
 	mb.LastName,
 	vl.MembId,
-	vl.Role
-FROM volunteers cm
-INNER JOIN members mb
+	vl.Role,
+	vl.Details,
+	vl.VolId
+FROM volunteers vl
+JOIN members mb
 ON vl.MembId = mb.MemberID
 WHERE
-	vl.Year = ?
+	vl.YearId = ?
 ";
 require('../connecttopba.php');
 $stmt = mysqli_prepare($link, $volunteerQuery);
@@ -150,10 +155,10 @@ if (mysqli_num_rows($volunteerResult) > 0)
 {	
 	while ($volunteer = mysqli_fetch_assoc($volunteerResult)) 
 	{
-		echo '<tr><td style="border:0px; background-color:white;"><input type="checkbox" name="checked[]" value="'.$volunteer['MembId'].'"></td>';
-		echo '<td style="border:0px; background-color:white;">'.$volunteer['FirstName'].' '.$volunteer['LastName'].'</td>';
-		echo '<td style="border:0px; background-color:white;"><input type="text" name="'.$volunteer['MembId'].'" value="'.$volunteer['Role'].'"></td></tr>';
-		
+		echo '<tr><td style="border:0px; background-color:white;"><input type="checkbox" name="checked[]" value="'.$volunteer['VolId'].'"></td>';
+		echo '<td style="border:0px; background-color:white;"><input type="hidden" name="mb'.$volunteer['VolId'].'" value="'.$volunteer['MembId'].'">'.$volunteer['FirstName'].' '.$volunteer['LastName'].'</td>';
+		echo '<td style="border:0px; background-color:white;"><input type="text" name="rl'.$volunteer['VolId'].'" value="'.$volunteer['Role'].'"></td>';
+		echo '<td style="border:0px; background-color:white;"><input type="text" name="dt'.$volunteer['VolId'].'" value="'.$volunteer['Details'].'"></td></tr>';
 	}
 	
 }
