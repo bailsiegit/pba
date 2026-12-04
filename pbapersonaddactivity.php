@@ -1,5 +1,5 @@
 <?php
-//Rev 5 23/11/2026 - removed team and award sections due to team data restructure
+//Rev 5 4/12/2026 - updated for team data restructure
 //this page is called from the pbaperson page to add activities for that person
 //a year is selected and 1 activity can be added for each activity type
 
@@ -15,7 +15,9 @@ $page_title = 'People';
 include('pbaincludes/pbaheader.html');
 
 $_SESSION['timeoutstart'] = time(); //restart timeout
-
+echo '<pre>';
+print_r($_POST);
+echo '</pre>';
 ?>
 
 <?php
@@ -122,7 +124,7 @@ if(isset($_POST['savechanges']))
 	}
 	//process awards records
 	$formaward = htmlentities(trim($_POST['selectedaward']));
-	$formawardteam = htmlentities(trim($_POST['awardteam']));
+	$formawardteam = (isset($_POST['awardteam'])) ? htmlentities(trim($_POST['awardteam'])) : NULL;
 	$formawardcomment = htmlentities(trim($_POST['awardcomment']));
 	if($formaward > 0){
 		//check if award is team based
@@ -298,7 +300,7 @@ $stickyselect = 0; //marker for managing year combo box
 	Year: </td>
 <td style="width:30%;">
 <!-- //create year select combo box -->
-<select name="selectedyear" id="selectedyear">
+<select name="selectedyear" id="selectedyear" onchange="getTeams()">
 <?php
 // get all years for combo box
 require('../connecttopba.php');
@@ -315,6 +317,7 @@ while($pbayears = mysqli_fetch_array($r, MYSQLI_ASSOC))
 		$stickyselect = 1; //this is used to hold the sticky year rather than the current year
 		echo '<option value = ' . $yearid . ' selected="selected">' . $pbayear . '</option>';}
 	elseif(date("Y") == $pbayear && $stickyselect < 1){
+		$addyear = $yearid;
 		echo '<option value = ' . $yearid . ' selected="selected">' . $pbayear . '</option>';}
 	else{
 		echo '<option value = ' . $yearid . '>' . $pbayear . '</option>';}
@@ -325,7 +328,20 @@ $stickyselect = 0; //reset sticky select
 </select></td></tr>
 
 <!--Team Section of Form-->
+<tr style="height:3px;"><td style="background-color:black;"></td><td style="background-color:black;"></td><td style="background-color:black;"></td><td style="background-color:black;"></td></tr>
+<tr><td style="text-align:right;">Team: </td><td>
+<!-- //create team select combo box -->
+<select name="selectedteam" id="selectedteam">
 
+<?php
+// get all teams for combo box
+
+include('pbaget_teamsforawardyear.php');
+
+?>
+</select>
+</td>
+<td style="text-align:right; width:20%">Team Role: </td><td style="width:30%;"><input type="text" name="teamrole" value="<?php if(isset($formteamrole)) echo $formteamrole;?>"></td></tr>
 
 <!--Membership Section of Form-->
 <tr style="height:3px;"><td style="background-color:black;"></td><td style="background-color:black;"></td><td style="background-color:black;"></td><td style="background-color:black;"></td></tr>
@@ -385,6 +401,47 @@ while($pbacommittees = mysqli_fetch_array($r, MYSQLI_ASSOC))
 <tr style="height:3px;"><td style="background-color:black;"></td><td style="background-color:black;"></td><td style="background-color:black;"></td><td style="background-color:black;"></td></tr>
 
 <!--Awards Section of Form-->
+<tr><td style="text-align:right;">Award Name: </td><td>
+<!-- //create award select combo box -->
+<select name="selectedaward" id="selectedaward">
+<option value = "0" selected="selected">Select an award...</option>
+<?php
+// get all awards for combo box
+require('../connecttopba.php');
+$q = 'SELECT * FROM awards ORDER BY AwardName';
+$r = mysqli_query($link, $q, MYSQLI_STORE_RESULT);
+
+// build award combo box from above query
+while($pbaawards = mysqli_fetch_array($r, MYSQLI_ASSOC))
+{
+	$awardid = $pbaawards['AwardID'];
+	$pbaaward = $pbaawards['AwardName'];
+	$IsTeam = $pbaawards['IsTeamAward'] == "Yes" ? "true" : "false";
+	//make sticky combobox
+	if(isset($formaward) && $formaward == $awardid){
+		echo '<option value = ' . $awardid . ' data-team='.$IsTeam.' selected="selected">' . $pbaaward . '</option>';}
+	else{
+		echo '<option value = ' . $awardid . ' data-team='.$IsTeam.'>' . $pbaaward . '</option>';}
+}
+$stickyselect = 0; //reset sticky select for next combo box
+?>
+</select>
+</td>
+<td style="text-align:right;">Award Team: </td><td>
+<input type="text" name="noteam" id="noteam" value="Not Applicable" style="display:none;" disabled>
+<!-- //create team select combo box -->
+<select name="awardteam" id="awardteam">
+<?php
+// get all teams for combo box
+
+include('pbaget_teamsforawardyear.php');
+
+?>
+</select>
+</td>
+</tr>
+<tr><td></td><td></td><td style="text-align:right;">Award Comment: </td><td><input type="text" size="30" name="awardcomment" value="<?php //if(isset($formawardcomment)) echo $formawardcomment;?>"></td></tr>
+<tr style="height:3px;"><td style="background-color:black;"></td><td style="background-color:black;"></td><td style="background-color:black;"></td><td style="background-color:black;"></td></tr>
 
 <!--Accolades Section of Form-->
 <tr><td style="text-align:right;">Accolade: </td><td>
@@ -520,6 +577,22 @@ function checkCustomOptionEmp() {
     } else {
         customInput.style.display = "none";   // Hide input box
     }
+}
+</script>
+<script>
+function getTeams() {
+	//var teams = getElementById("selectedteam");
+	//var awards = getElementById("awardteam");
+	var xhr = new XMLHttpRequest();
+	var yearid = document.getElementById("selectedyear").value;
+		xhr.open("GET", "pbaget_teamsforawardyear.php?yid=" + yearid + "&java=1", true);
+	xhr.onreadystatechange = function() {
+        if (xhr.readyState == 4 && xhr.status == 200) {
+				document.getElementById("selectedteam").innerHTML = xhr.responseText;
+				document.getElementById("awardteam").innerHTML = xhr.responseText;
+        }
+    };
+	xhr.send();
 }
 </script>
 </body></html>

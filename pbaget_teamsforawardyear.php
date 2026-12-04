@@ -1,9 +1,9 @@
 <?php
 //Rev 2 21/11/2026 - updated for new teams data structure
-//this page is called from either the loading of pbaactivityawards.php
-//or the javascript on that page
-//this page then limits the players combo box in the add award area to only  
-//the members of the selected team
+//this page is called from either the loading of pbaactivityawards.php, pbapersonaddactivity.php
+//or the javascript on those pages
+//this page then limits the teams combo box in the add award area to only  
+//teams for the selected year
 if(isset($_GET['java']) && $_GET['java'] == 1)
 {
 	session_start();
@@ -27,6 +27,6 @@ $year = (isset($_GET['yid'])) ? (int) $_GET['yid'] : $addyear;
 	echo '<option value="0">Select team...</option>';
 	while($row = mysqli_fetch_array($r, MYSQLI_ASSOC))
 	{
-		echo '<option value="'.$row['TeamId'].'">'.$row['TeamName'].'</option>';
+		echo '<option value="'.$row['TeamEntryId'].'">'.$row['TeamName'].'</option>';
 	}
 ?>
