@@ -1,5 +1,5 @@
 <?php
-//Rev 3 21/11/2026 - updated for new teams data structure
+//Rev 4 8/12/2026 - sorted team list
 //this page is called from either the loading of pbaactivityteams.php
 //or the javascript on that page
 //this page then limits the teams combo box to only those teams 
@@ -34,7 +34,8 @@ te.TeamEntryId,
 tt.TeamName
 FROM teamentries te
 JOIN teamstext tt ON te.TeamEntryId = tt.TeamEntryId
-WHERE te.YearId = ?";
+WHERE te.YearId = ?
+ORDER BY tt.TeamName";
 $stmt = mysqli_prepare($link, $teamQuery);
 mysqli_stmt_bind_param($stmt, "i", $year);
 mysqli_stmt_execute($stmt);

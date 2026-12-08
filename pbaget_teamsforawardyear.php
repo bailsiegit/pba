@@ -1,5 +1,5 @@
 <?php
-//Rev 2 21/11/2026 - updated for new teams data structure
+//Rev 3 8/12/2026 - sorted team list
 //this page is called from either the loading of pbaactivityawards.php, pbapersonaddactivity.php
 //or the javascript on those pages
 //this page then limits the teams combo box in the add award area to only  
@@ -21,7 +21,8 @@ $year = (isset($_GET['yid'])) ? (int) $_GET['yid'] : $addyear;
 	te.TeamEntryId
 	FROM teamentries te
 	JOIN teamstext tt ON te.TeamEntryId = tt.TeamEntryId
-	WHERE te.YearId = '.$year;
+	WHERE te.YearId = '.$year.'
+	ORDER BY tt.TeamName';
 	require('../connecttopba.php');
 	$r = mysqli_query($link, $q);
 	echo '<option value="0">Select team...</option>';
