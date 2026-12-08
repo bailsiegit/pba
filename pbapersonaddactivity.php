@@ -15,9 +15,6 @@ $page_title = 'People';
 include('pbaincludes/pbaheader.html');
 
 $_SESSION['timeoutstart'] = time(); //restart timeout
-echo '<pre>';
-print_r($_POST);
-echo '</pre>';
 ?>
 
 <?php
